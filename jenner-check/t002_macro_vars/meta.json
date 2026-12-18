@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_macro_vars",
+  "source_file": "vars.sas",
+  "source_blob_sha": "e498194ec35adbbb353cded818f83673f371427a",
+  "source_commit": "c95104d6bd84059355dacf48d8e5fd08d4ebd1dc",
+  "notes": "vars.sas unchanged, followed by a caller that runs vars/case/excl on a 3-row inline table."
+}

@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-18T19:54:46.552912Z",
+  "_captured_run_id": "r_10fd0efe9cb6449e8ade38613769221c",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "after_case=id alpha beta gamma",
+    "excl=   id  beta",
+    "Renaming variable Beta to beta"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
