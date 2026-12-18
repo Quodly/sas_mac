@@ -1,0 +1,95 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /*************************************************
+4          ##################################################
+5          *************************************************/;
+6
+7          %macro vars(dset);
+8            proc sql noprint;
+9              select name
+10               into :vars separated by " "
+11                 from dictionary.columns
+12                   where libname = "WORK" & memname = "%upcase(&dset.)";
+13           quit;
+14         %mend;
+15
+16         /************************************************/;
+17
+18         %macro case(dset, case);
+19           %local list;
+20
+21           proc sql noprint;
+22             select cats(name, "=", &case.(name))
+23               into :list separated by " "
+24                 from dictionary.columns
+25                   where libname = "WORK" & memname = "%upcase(&dset.)";
+26           quit;
+27
+28           proc datasets library = work nolist;
+29             modify &dset.;
+30             rename &list.;
+31           quit;
+32         %mend;
+33
+34         /************************************************/;
+35
+36         %macro excl(vars, list);
+37           %sysfunc(prxchange(s/\b%sysfunc(tranwrd(&list.,%str( ),%str(\b|\b)))\b//,-1,&vars.));
+38         %mend;
+39
+40         /*************************************************
+41         ##################################################
+42         *************************************************/;
+43         /* caller: exercise the vars/case/excl macros on a small table */
+44         %global vars;
+45
+46         data work.demo;
+47           input id Alpha $ Beta $ Gamma;
+48           datalines;
+52         ;
+53         run;
+
+NOTE: The data set WORK.DEMO has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+54
+55         %vars(demo);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+56         %put vars=&vars.;
+vars=id Alpha Beta Gamma
+57
+58         %case(demo, lowcase);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Renaming variable id to id.
+NOTE: Renaming variable alpha to alpha.
+NOTE: Renaming variable Beta to beta.
+NOTE: Renaming variable Gamma to gamma.
+NOTE: MODIFY was successful for WORK.DEMO.DATA.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+59         %vars(demo);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+60         %put after_case=&vars.;
+after_case=id alpha beta gamma
+61
+62         %put excl=%excl(id alpha beta gamma, alpha gamma);
+excl=   id  beta

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_date",
+  "source_file": "date.sas",
+  "source_blob_sha": "916c77e25647d4f3ff4619c68a600064da748599",
+  "source_commit": "c95104d6bd84059355dacf48d8e5fd08d4ebd1dc",
+  "notes": "date.sas unchanged, followed by a caller that runs each date macro with fixed anchors (240315 / 2403)."
+}

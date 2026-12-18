@@ -1,0 +1,258 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /*************************************************
+4          ##################################################
+5          *************************************************/;
+6
+7          options yearcutoff = 1950;
+NOTE: Option YEARCUTOFF changed to 1950.
+8
+9          /*************************************************
+10         ##################################################
+11         *************************************************/;
+12
+13         %global yymmdd_cur;
+14         %let    yymmdd_cur = %sysfunc(today(), yymmddn6.);
+15
+16         /*************************************************
+17         ##################################################
+18         *************************************************/;
+19
+20         %macro yymmdd  (yymmdd = &yymmdd_cur., lag = 1);
+21           %sysfunc(intnx(day, %sysfunc(inputn(&yymmdd., yymmdd6.)), -&lag.), yymmddn6.)
+22         %mend;
+23
+24         %macro yyyymmdd(yymmdd = &yymmdd_cur., lag = 1);
+25           %sysfunc(intnx(day, %sysfunc(inputn(&yymmdd., yymmdd6.)), -&lag.), yymmddn8.)
+26         %mend;
+27
+28         /************************************************/;
+29
+30         %macro ww      (yymmdd = &yymmdd_cur., lag = 1);
+31           %sysfunc(intnx(day, %sysfunc(inputn(&yymmdd., yymmdd6.)), -&lag.), weekv2.  )
+32         %mend;
+33
+34         /*************************************************
+35         ##################################################
+36         *************************************************/;
+37
+38         %global yymm_cur;
+39         %let    yymm_cur = %sysfunc(today(), yymmn4.);
+40
+41         /*************************************************
+42         ##################################################
+43         *************************************************/;
+44
+45         %macro diff_yymm(yymm1, yymm2);
+46           %sysfunc(diff_yymm(&yymm1., &yymm2.))
+47         %mend;
+48
+49         /*************************************************
+50         ##################################################
+51         *************************************************/;
+52
+53         %macro mon_beg(yymm = &yymm_cur., lag = 1);
+54           %sysfunc(intnx(month, %sysfunc(inputn(&yymm., yymmn4.)), -&lag., b))
+55         %mend;
+56
+57         %macro mon_end(yymm = &yymm_cur., lag = 1);
+58           %sysfunc(intnx(month, %sysfunc(inputn(&yymm., yymmn4.)), -&lag., e))
+59         %mend;
+60
+61         /************************************************/;
+62
+63         %macro qua_beg(yymm = &yymm_cur., lag = 1);
+64           %sysfunc(intnx(quarter, %mon_beg(yymm = &yymm., lag = &lag.), 0, b))
+65         %mend;
+66
+67         %macro qua_end(yymm = &yymm_cur., lag = 1);
+68           %sysfunc(intnx(quarter, %mon_beg(yymm = &yymm., lag = &lag.), 0, e))
+69         %mend;
+70
+71         /************************************************/;
+72
+73         %macro yea_beg(yymm = &yymm_cur., lag = 1);
+74           %sysfunc(intnx(year, %mon_beg(yymm = &yymm., lag = &lag.), 0, b))
+75         %mend;
+76
+77         %macro yea_end(yymm = &yymm_cur., lag = 1);
+78           %sysfunc(intnx(year, %mon_beg(yymm = &yymm., lag = &lag.), 0, e))
+79         %mend;
+80
+81         /*************************************************
+82         ##################################################
+83         *************************************************/;
+84
+85         %macro qq    (yymm = &yymm_cur., lag = 1);
+86           %substr(%sysfunc(intnx(month, %sysfunc(inputn(&yymm., yymmn4.)), -&lag.), yyqz4. ), 3)
+87         %mend;
+88
+89         %macro mm    (yymm = &yymm_cur., lag = 1);
+90           %substr(%sysfunc(intnx(month, %sysfunc(inputn(&yymm., yymmn4.)), -&lag.), yymmn4.), 3)
+91         %mend;
+92
+93         /************************************************/;
+94
+95         %macro yy    (yymm = &yymm_cur., lag = 1);
+96           %sysfunc(intnx(month, %sysfunc(inputn(&yymm., yymmn4.)), -&lag.), year2.)
+97         %mend;
+98
+99         %macro yyyy  (yymm = &yymm_cur., lag = 1);
+100          %sysfunc(intnx(month, %sysfunc(inputn(&yymm., yymmn4.)), -&lag.), year4.)
+101        %mend;
+102
+103        /************************************************/;
+104
+105        %macro yymm  (yymm = &yymm_cur., lag = 1);
+106          %sysfunc(intnx(month, %sysfunc(inputn(&yymm., yymmn4.)), -&lag.), yymmn4.)
+107        %mend;
+108
+109        %macro yyyymm(yymm = &yymm_cur., lag = 1);
+110          %sysfunc(intnx(month, %sysfunc(inputn(&yymm., yymmn4.)), -&lag.), yymmn6.)
+111        %mend;
+112
+113        /************************************************/;
+114
+115        %macro yyqq  (yymm = &yymm_cur., lag = 1);
+116          %sysfunc(intnx(month, %sysfunc(inputn(&yymm., yymmn4.)), -&lag.), yyq4.)
+117        %mend;
+118
+119        %macro yyyyqq(yymm = &yymm_cur., lag = 1);
+120          %sysfunc(intnx(month, %sysfunc(inputn(&yymm., yymmn4.)), -&lag.), yyq6.)
+121        %mend;
+122
+123        /*************************************************
+124        ##################################################
+125        *************************************************/;
+126
+127        %macro yymm_mon(yymm = &yymm_cur., lag = 1);
+128          %local l;
+129          %let   l = jan feb mar apr may jun jul aug sep oct nov dec;
+130
+131          %local i;
+132          %let   i = 1;
+133
+134          %do %while(%scan(&l., &i.) ^= %str( ));
+135            %local v;
+136            %let   v = %scan(&l., &i.);
+137
+138            %global yymm_&v.;
+139            %let    yymm_&v. = %sysfunc(intnx(month, %yea_beg(yymm = &yymm., lag = &lag.), %eval(&i.-1)), yymmn4.);
+140
+141            %let i = %eval(&i.+1);
+142          %end;
+143
+144          %let v =; %let i =; %let l =;
+145        %mend;
+146
+147        /*************************************************
+148        ##################################################
+149        *************************************************/;
+150
+151        %macro yymmzz(yymm = &yymm_cur., lag = 1);
+152          %local i;
+153
+154          %do i = 0 %to 24;
+155            %local zz;
+156            %let   zz = %sysfunc(putn(&i./01, z2.));
+157
+158            %global yymm&zz.;
+159            %let    yymm&zz. = %yymm(yymm = &yymm., lag = %eval(&lag.+&i.));
+160
+161            %global mon_beg_yymm&zz.;
+162            %global mon_end_yymm&zz.;
+163            %let    mon_beg_yymm&zz. = %mon_beg(yymm = &yymm., lag = %eval(&lag.+&i.));
+164            %let    mon_end_yymm&zz. = %mon_end(yymm = &yymm., lag = %eval(&lag.+&i.));
+165          %end;
+166        %mend;
+167
+168        /************************************************/;
+169
+170        %macro yyqqzz(yymm = &yymm_cur., lag = 1);
+171          %local i;
+172
+173          %do i = 0 %to 24 %by 3;
+174            %local zz;
+175            %let   zz = %sysfunc(putn(&i./03, z2.));
+176
+177            %global yyqq&zz.;
+178            %let    yyqq&zz. = %yyqq(yymm = &yymm., lag = %eval(&lag.+&i.));
+179
+180            %global qua_beg_yyqq&zz.;
+181            %global qua_end_yyqq&zz.;
+182            %let    qua_beg_yyqq&zz. = %qua_beg(yymm = &yymm., lag = %eval(&lag.+&i.));
+183            %let    qua_end_yyqq&zz. = %qua_end(yymm = &yymm., lag = %eval(&lag.+&i.));
+184          %end;
+185        %mend;
+186
+187        /************************************************/;
+188
+189        %macro yyyyzz(yymm = &yymm_cur., lag = 1);
+190          %local i;
+191
+192          %do i = 0 %to 24 %by 3;
+193            %local zz;
+194            %let   zz = %sysfunc(putn(&i./12, z2.));
+195
+196            %global yyyy&zz.;
+197            %let    yyyy&zz. = %yyyy(yymm = &yymm., lag = %eval(&lag.+&i.));
+198
+199            %global yea_beg_yyyy&zz.;
+200            %global yea_end_yyyy&zz.;
+201            %let    yea_beg_yyyy&zz. = %yea_beg(yymm = &yymm., lag = %eval(&lag.+&i.));
+202            %let    yea_end_yyyy&zz. = %yea_end(yymm = &yymm., lag = %eval(&lag.+&i.));
+203          %end;
+204        %mend;
+205
+206        /*************************************************
+207        ##################################################
+208        *************************************************/;
+209
+210        /* caller: exercise the date macros with fixed anchors */
+211        %put yymmdd=%yymmdd(yymmdd = 240315, lag = 1);
+212        %put yyyymmdd=%yyyymmdd(yymmdd = 240315, lag = 30);
+213        %put ww=%ww(yymmdd = 240315, lag = 1);
+214        %put mon_beg=%mon_beg(yymm = 2403, lag = 1);
+215        %put mon_end=%mon_end(yymm = 2403, lag = 1);
+216        %put qua_beg=%qua_beg(yymm = 2403, lag = 1);
+217        %put qua_end=%qua_end(yymm = 2403, lag = 1);
+218        %put yea_beg=%yea_beg(yymm = 2403, lag = 1);
+219        %put yea_end=%yea_end(yymm = 2403, lag = 1);
+220        %put qq=%qq(yymm = 2403, lag = 1);
+221        %put mm=%mm(yymm = 2403, lag = 1);
+222        %put yy=%yy(yymm = 2403, lag = 1);
+223        %put yyyy=%yyyy(yymm = 2403, lag = 1);
+224        %put yymm=%yymm(yymm = 2403, lag = 1);
+225        %put yyyymm=%yyyymm(yymm = 2403, lag = 1);
+226        %put yyqq=%yyqq(yymm = 2403, lag = 1);
+227        %put yyyyqq=%yyyyqq(yymm = 2403, lag = 1);
+228        %yymm_mon(yymm = 2403, lag = 1);
+yymmdd=240314
+yyyymmdd=20240214
+ww=11
+mon_beg=23407
+mon_end=23435
+qua_beg=23376
+qua_end=23466
+yea_beg=23376
+yea_end=23741
+qq=01
+mm=02
+yy=24
+yyyy=2024
+yymm=2402
+yyyymm=202402
+yyqq=24Q1
+yyyyqq=2024Q1
+229        %put yymm_jan=&yymm_jan. yymm_dec=&yymm_dec.;
+yymm_jan=2401 yymm_dec=2412
+230        %yymmzz(yymm = 2403, lag = 1);
+231        %put yymm00=&yymm00. yymm12=&yymm12. mon_end_yymm03=&mon_end_yymm03.;
+yymm00=2402 yymm12=2302 mon_end_yymm03=23344
+232        %yyqqzz(yymm = 2403, lag = 1);
+233        %put yyqq00=&yyqq00. yyqq01=&yyqq01. qua_beg_yyqq01=&qua_beg_yyqq01.;
+yyqq00=24Q1 yyqq01=23Q4 qua_beg_yyqq01=23284
+234        %yyyyzz(yymm = 2403, lag = 1);
+235        %put yyyy00=&yyyy00. yyyy01=&yyyy01.;
+yyyy00=2023 yyyy01=2022
